@@ -29,7 +29,15 @@
     }
 
 
-    /* Shift cycles the portfolio accent between three palettes. */
+    /* Keyboard-cyclable accent palettes: cyan, teal, lime and more. */
+    body[data-theme="teal"] {
+      --accent: #35d0b0;
+      --accent-rgb: 53, 208, 176;
+    }
+    body[data-theme="lime"] {
+      --accent: #c7f36b;
+      --accent-rgb: 199, 243, 107;
+    }
     body[data-theme="violet"] {
       --accent: #b69cff;
       --accent-rgb: 182, 156, 255;
@@ -37,6 +45,10 @@
     body[data-theme="coral"] {
       --accent: #ff967d;
       --accent-rgb: 255, 150, 125;
+    }
+    body[data-theme="amber"] {
+      --accent: #ffc46b;
+      --accent-rgb: 255, 196, 107;
     }
 
     * { box-sizing: border-box; }
@@ -693,14 +705,17 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    // Press Shift to cycle through the three accent palettes.
-    const themes = ['default', 'violet', 'coral'];
+    // Any keyboard key cycles through the accent palettes.
+    // Browsers do not expose the hardware Fn key as a standard key event.
+    const themes = ['default', 'teal', 'lime', 'violet', 'coral', 'amber'];
     let activeTheme = 0;
 
     window.addEventListener('keydown', event => {
-      if (event.key !== 'Shift' || event.repeat) return;
+      if (event.repeat) return;
+
       activeTheme = (activeTheme + 1) % themes.length;
-      if (activeTheme === 0) {
+
+      if (themes[activeTheme] === 'default') {
         document.body.removeAttribute('data-theme');
       } else {
         document.body.dataset.theme = themes[activeTheme];
