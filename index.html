@@ -281,13 +281,28 @@
       transition: opacity .2s ease, background .2s ease, border-color .2s ease, width .2s ease, height .2s ease;
     }
 
-    .cursor-dot { width: 6px; height: 6px; background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), .8), 0 0 22px rgba(var(--accent-rgb), .42); }
+    .cursor-dot {
+      width: 7px;
+      height: 7px;
+      background: #ffffff;
+      border: 1px solid #111317;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.9),
+        0 0 9px 3px rgba(var(--accent-rgb), .95),
+        0 0 20px 7px rgba(var(--accent-rgb), .55);
+    }
     .cursor-ring {
       width: 34px;
       height: 34px;
-      border: 1px solid rgba(var(--accent-rgb), .7);
-      background: rgba(var(--accent-rgb), .045);
-      box-shadow: 0 0 16px rgba(var(--accent-rgb), .2), 0 0 34px rgba(var(--accent-rgb), .1), inset 0 0 12px rgba(var(--accent-rgb), .07);
+      border: 1px solid #ffffff;
+      background: rgba(var(--accent-rgb), .035);
+      outline: 1px solid rgba(12, 14, 18, .9);
+      outline-offset: 2px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.5),
+        0 0 18px rgba(var(--accent-rgb), .48),
+        0 0 38px rgba(var(--accent-rgb), .24),
+        inset 0 0 12px rgba(var(--accent-rgb), .1);
       transition:
         opacity .2s ease,
         background .2s ease,
@@ -327,7 +342,13 @@
 
     body.has-pointer .cursor-dot, body.has-pointer .cursor-ring { opacity: 1; }
     body.has-pointer a, body.has-pointer button { cursor: none; }
-    body.cursor-hover .cursor-ring { width: 52px; height: 52px; background: rgba(var(--accent-rgb), .12); border-color: var(--accent); }
+    body.cursor-hover .cursor-ring {
+      width: 52px;
+      height: 52px;
+      background: rgba(var(--accent-rgb), .12);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.45), 0 0 24px rgba(var(--accent-rgb), .65), 0 0 48px rgba(var(--accent-rgb), .3);
+    }
     body.cursor-down .cursor-ring { width: 24px; height: 24px; background: rgba(var(--accent-rgb), .22); }
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
     .reveal.visible { opacity: 1; transform: none; }
@@ -367,7 +388,8 @@
       from { transform: translate3d(0, 0, 0) scale(.88); }
       to { transform: translate3d(-7vw, 5vh, 0) scale(1.12); }
     }
-    .topbar, main, footer { position: relative; z-index: 1; }
+    .topbar { position: sticky; top: 0; z-index: 1001; }
+    main, footer { position: relative; z-index: 1; }
     .scroll-progress {
       position: fixed;
       inset: 0 auto auto 0;
