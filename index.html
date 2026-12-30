@@ -53,6 +53,33 @@
 
     * { box-sizing: border-box; }
 
+    /* Accent selection highlight with a soft neon edge. */
+    ::selection {
+      color: #101114;
+      background: var(--accent);
+      text-shadow: 0 0 10px rgba(var(--accent-rgb), .42);
+    }
+    ::-moz-selection {
+      color: #101114;
+      background: var(--accent);
+      text-shadow: 0 0 10px rgba(var(--accent-rgb), .42);
+    }
+    html { caret-color: var(--accent); }
+    input, textarea, [contenteditable="true"] { caret-color: var(--accent); }
+
+    @keyframes focus-accent-pulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .18), 0 0 14px rgba(var(--accent-rgb), .12); }
+      50% { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .3), 0 0 22px rgba(var(--accent-rgb), .22); }
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      animation: focus-accent-pulse 1.8s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :focus-visible { animation: none; }
+    }
+
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 88px;
