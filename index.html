@@ -332,6 +332,129 @@
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
     .reveal.visible { opacity: 1; transform: none; }
 
+
+    /* Ambient atmosphere and refined interaction details */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: .7;
+    }
+    .ambient-glow::before,
+    .ambient-glow::after {
+      content: "";
+      position: absolute;
+      width: min(48vw, 620px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(105px);
+      opacity: .105;
+      background: var(--accent);
+      transition: background 1s ease;
+      animation: ambient-drift 22s ease-in-out infinite alternate;
+    }
+    .ambient-glow::before { top: 8%; right: -22%; }
+    .ambient-glow::after {
+      bottom: 4%;
+      left: -24%;
+      opacity: .07;
+      animation-delay: -11s;
+      animation-duration: 28s;
+    }
+    @keyframes ambient-drift {
+      from { transform: translate3d(0, 0, 0) scale(.88); }
+      to { transform: translate3d(-7vw, 5vh, 0) scale(1.12); }
+    }
+    .topbar, main, footer { position: relative; z-index: 1; }
+    .scroll-progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      z-index: 1002;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), .8);
+      pointer-events: none;
+      will-change: width;
+    }
+    .nav-links a, .footer a, .contact-actions a {
+      transition: color .22s ease, opacity .22s ease, transform .22s ease, border-color .22s ease, background .22s ease;
+    }
+    .nav-links a { position: relative; }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 100%;
+      bottom: -7px;
+      height: 1px;
+      background: var(--accent);
+      transition: right .25s ease;
+    }
+    .nav-links a:hover::after { right: 0; }
+    .btn { position: relative; overflow: hidden; isolation: isolate; }
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: -60% auto -60% -45%;
+      width: 28%;
+      background: rgba(255,255,255,.28);
+      transform: skewX(-22deg);
+      transition: left .55s ease;
+      z-index: -1;
+    }
+    .btn:hover::after { left: 125%; }
+    .expertise {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,.018), transparent 65%);
+      transition: background .3s ease, transform .3s ease, border-color .3s ease;
+    }
+    .expertise:hover {
+      background: linear-gradient(145deg, rgba(var(--accent-rgb),.075), rgba(255,255,255,.012));
+      transform: translateY(-4px);
+    }
+    .expertise h3 { transition: color .25s ease; }
+    .expertise:hover h3 { color: var(--accent); }
+    .project { position: relative; isolation: isolate; }
+    .project::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--accent-rgb), .12), transparent 68%);
+      transition: opacity .25s ease;
+    }
+    .project:hover::after { opacity: 1; }
+    .project-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 35%, rgba(var(--accent-rgb),.10) 50%, transparent 65%);
+      transform: translateX(-130%);
+      transition: transform .8s ease;
+    }
+    .project:hover .project-visual::after { transform: translateX(130%); }
+    .project:hover .visual-window { transform: translateY(-3px) scale(1.025); }
+    .visual-window { transition: transform .35s ease; }
+    .contact-actions a:hover { transform: translateX(4px); }
+    .reveal.visible { transition-timing-function: cubic-bezier(.2,.75,.25,1); }
+    .projects-grid .project:nth-child(2) { transition-delay: .06s; }
+    .projects-grid .project:nth-child(3) { transition-delay: .12s; }
+    .projects-grid .project:nth-child(4) { transition-delay: .06s; }
+    .projects-grid .project:nth-child(5) { transition-delay: .12s; }
+    .projects-grid .project:nth-child(6) { transition-delay: .18s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-glow::before, .ambient-glow::after { animation: none; }
+      .project, .expertise, .btn, .visual-window { transition: none !important; }
+      .project-visual::after, .btn::after { display: none; }
+    }
+
     @media (hover: none), (pointer: coarse) {
       .cursor-dot, .cursor-ring { display: none; }
     }
@@ -402,6 +525,8 @@
   </style>
 </head>
 <body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
   <div class="cursor-ring" aria-hidden="true"></div>
   <div class="cursor-dot" aria-hidden="true"></div>
 
@@ -827,6 +952,39 @@
       window.addEventListener('mousedown', () => document.body.classList.add('cursor-down'));
       window.addEventListener('mouseup', () => document.body.classList.remove('cursor-down'));
       window.addEventListener('blur', () => document.body.classList.remove('cursor-down', 'cursor-hover'));
+    }
+
+
+    // Thin reading-progress indicator.
+    const progress = document.createElement('div');
+    progress.className = 'scroll-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(progress);
+
+    let progressQueued = false;
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const amount = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+      progress.style.width = amount + '%';
+      progressQueued = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!progressQueued) {
+        progressQueued = true;
+        requestAnimationFrame(updateProgress);
+      }
+    }, { passive: true });
+    updateProgress();
+
+    // Subtle pointer-following highlight inside project cards.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll('.project').forEach(card => {
+        card.addEventListener('pointermove', event => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--spot-x', (event.clientX - rect.left) + 'px');
+          card.style.setProperty('--spot-y', (event.clientY - rect.top) + 'px');
+        });
+      });
     }
 
     const items = document.querySelectorAll('.reveal');
