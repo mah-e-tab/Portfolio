@@ -282,7 +282,49 @@
     }
 
     .cursor-dot { width: 6px; height: 6px; background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), .8), 0 0 22px rgba(var(--accent-rgb), .42); }
-    .cursor-ring { width: 34px; height: 34px; border: 1px solid rgba(var(--accent-rgb), .7); background: rgba(var(--accent-rgb), .045); box-shadow: 0 0 16px rgba(var(--accent-rgb), .2), 0 0 34px rgba(var(--accent-rgb), .1), inset 0 0 12px rgba(var(--accent-rgb), .07); }
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(var(--accent-rgb), .7);
+      background: rgba(var(--accent-rgb), .045);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), .2), 0 0 34px rgba(var(--accent-rgb), .1), inset 0 0 12px rgba(var(--accent-rgb), .07);
+      transition:
+        opacity .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        width .85s cubic-bezier(.2, .75, .25, 1),
+        height .85s cubic-bezier(.2, .75, .25, 1),
+        box-shadow .85s ease;
+    }
+
+    body.shift-active .cursor-ring {
+      width: 104px;
+      height: 104px;
+      background: rgba(var(--accent-rgb), .075);
+      border-color: rgba(var(--accent-rgb), .95);
+      box-shadow:
+        0 0 24px rgba(var(--accent-rgb), .34),
+        0 0 58px rgba(var(--accent-rgb), .24),
+        0 0 96px rgba(var(--accent-rgb), .13),
+        inset 0 0 22px rgba(var(--accent-rgb), .12);
+      animation: shift-glow-wobble 1.25s ease-in-out .85s infinite;
+    }
+
+    @keyframes shift-glow-wobble {
+      0%, 100% {
+        box-shadow: 0 0 24px rgba(var(--accent-rgb), .34), 0 0 58px rgba(var(--accent-rgb), .24), 0 0 96px rgba(var(--accent-rgb), .13), inset 0 0 22px rgba(var(--accent-rgb), .12);
+      }
+      25% {
+        box-shadow: 2px -1px 27px rgba(var(--accent-rgb), .38), -2px 0 62px rgba(var(--accent-rgb), .27), 1px 2px 100px rgba(var(--accent-rgb), .15), inset 0 0 24px rgba(var(--accent-rgb), .14);
+      }
+      50% {
+        box-shadow: -1px 2px 22px rgba(var(--accent-rgb), .31), 2px 1px 54px rgba(var(--accent-rgb), .21), -2px -1px 92px rgba(var(--accent-rgb), .12), inset 0 0 20px rgba(var(--accent-rgb), .1);
+      }
+      75% {
+        box-shadow: 1px 1px 26px rgba(var(--accent-rgb), .37), 0 2px 61px rgba(var(--accent-rgb), .26), -1px 0 102px rgba(var(--accent-rgb), .15), inset 0 0 23px rgba(var(--accent-rgb), .13);
+      }
+    }
+
     body.has-pointer .cursor-dot, body.has-pointer .cursor-ring { opacity: 1; }
     body.has-pointer a, body.has-pointer button { cursor: none; }
     body.cursor-hover .cursor-ring { width: 52px; height: 52px; background: rgba(var(--accent-rgb), .12); border-color: var(--accent); }
@@ -711,6 +753,10 @@
     let activeTheme = 0;
 
     window.addEventListener('keydown', event => {
+      if (event.key === 'Shift') {
+        document.body.classList.add('shift-active');
+      }
+
       if (event.repeat) return;
 
       activeTheme = (activeTheme + 1) % themes.length;
@@ -720,6 +766,16 @@
       } else {
         document.body.dataset.theme = themes[activeTheme];
       }
+    });
+
+    window.addEventListener('keyup', event => {
+      if (event.key === 'Shift') {
+        document.body.classList.remove('shift-active');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      document.body.classList.remove('shift-active');
     });
 
     // Custom pointer: desktop only; native touch behavior stays untouched.
