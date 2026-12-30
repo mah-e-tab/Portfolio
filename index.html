@@ -729,23 +729,35 @@
     ) {
       const ring = document.querySelector('.cursor-ring');
       const dot = document.querySelector('.cursor-dot');
-      let x = -100;
-      let y = -100;
-      let rx = -100;
-      let ry = -100;
-
-      document.body.classList.add('has-pointer');
+      let x = 0;
+      let y = 0;
+      let rx = 0;
+      let ry = 0;
+      let pointerReady = false;
 
       window.addEventListener('mousemove', event => {
         x = event.clientX;
         y = event.clientY;
-        dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+
+        // Reveal the custom cursor only after its first valid position is known.
+        if (!pointerReady) {
+          rx = x;
+          ry = y;
+          dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+          ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+          document.body.classList.add('has-pointer');
+          pointerReady = true;
+        } else {
+          dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        }
       });
 
       const follow = () => {
-        rx += (x - rx) * .18;
-        ry += (y - ry) * .18;
-        ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+        if (pointerReady) {
+          rx += (x - rx) * .18;
+          ry += (y - ry) * .18;
+          ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+        }
         requestAnimationFrame(follow);
       };
 
